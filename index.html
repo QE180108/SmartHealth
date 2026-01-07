@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" content="#4CAF50">
+    <meta name="description" content="Smart Health - Ứng dụng theo dõi sức khỏe và dinh dưỡng cho trẻ em">
+    <title>Smart Health</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; padding-bottom: 70px; }
+        .header { background: white; padding: 16px; border-bottom: 1px solid #e0e0e0; position: sticky; top: 0; z-index: 100; }
+        .header h1 { font-size: 20px; color: #333; }
+        .header-subtitle { font-size: 14px; color: #666; margin-top: 4px; }
+        .container { max-width: 600px; margin: 0 auto; padding: 16px; }
+        .profile-card { background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%); border-radius: 16px; padding: 24px; margin-bottom: 16px; color: white; }
+        .profile-header { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+        .avatar { width: 60px; height: 60px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; }
+        .profile-name { font-size: 24px; font-weight: bold; }
+        .profile-age { font-size: 14px; opacity: 0.9; }
+        .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .stat-box { background: rgba(255, 255, 255, 0.2); border-radius: 12px; padding: 12px; text-align: center; }
+        .stat-label { font-size: 12px; margin-bottom: 4px; }
+        .stat-value { font-size: 20px; font-weight: bold; }
+        .card { background: white; border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .card-title { font-size: 18px; font-weight: bold; color: #333; }
+        .overall-score { font-size: 24px; font-weight: bold; color: #4CAF50; }
+        .score-item { margin-bottom: 16px; }
+        .score-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+        .score-label { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #666; }
+        .score-value { font-size: 14px; font-weight: bold; color: #333; }
+        .progress-bar { width: 100%; height: 8px; background: #f0f0f0; border-radius: 4px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #4CAF50 0%, #45a049 100%); transition: width 0.3s ease; }
+        .quick-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .action-card { border-radius: 16px; padding: 20px; color: white; cursor: pointer; transition: transform 0.2s; }
+        .action-card:active { transform: scale(0.95); }
+        .action-pink { background: linear-gradient(135deg, #FF6B9D 0%, #ff5a8d 100%); }
+        .action-purple { background: linear-gradient(135deg, #9C27B0 0%, #8e24aa 100%); }
+        .action-emoji { font-size: 32px; margin-bottom: 8px; }
+        .action-title { font-size: 16px; font-weight: bold; margin-bottom: 4px; }
+        .action-subtitle { font-size: 12px; opacity: 0.9; }
+        .meal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .meal-card { background: white; border-radius: 16px; overflow: hidden; cursor: pointer; transition: transform 0.2s; }
+        .meal-card:active { transform: scale(0.95); }
+        .meal-image { aspect-ratio: 1; background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); display: flex; align-items: center; justify-content: center; font-size: 48px; }
+        .meal-info { padding: 12px; }
+        .meal-name { font-size: 14px; font-weight: bold; color: #333; margin-bottom: 8px; }
+        .meal-meta { display: flex; justify-content: space-between; font-size: 12px; }
+        .meal-calories { color: #FF9800; font-weight: bold; }
+        .chat-container { margin-bottom: 16px; max-height: 400px; overflow-y: auto; }
+        .message { max-width: 80%; padding: 12px 16px; border-radius: 16px; margin-bottom: 12px; word-wrap: break-word; }
+        .message-user { background: #4CAF50; color: white; margin-left: auto; border-bottom-right-radius: 4px; }
+        .message-ai { background: #f0f0f0; color: #333; margin-right: auto; border-bottom-left-radius: 4px; }
+        .quick-questions { margin-bottom: 16px; }
+        .quick-title { font-size: 14px; font-weight: bold; color: #333; margin-bottom: 12px; }
+        .quick-button { background: #f3e5f5; border: 1px solid #e1bee7; border-radius: 12px; padding: 16px; margin-bottom: 8px; cursor: pointer; color: #333; font-size: 14px; }
+        .quick-button:active { background: #e1bee7; }
+        .input-container { display: flex; gap: 8px; }
+        .chat-input { flex: 1; padding: 12px 16px; border: 1px solid #e0e0e0; border-radius: 12px; font-size: 14px; outline: none; }
+        .send-button { background: linear-gradient(135deg, #9C27B0 0%, #FF6B9D 100%); color: white; border: none; border-radius: 12px; padding: 12px 24px; font-weight: bold; cursor: pointer; }
+        .send-button:active { opacity: 0.8; }
+        .post-card { background: white; border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+        .post-header { display: flex; gap: 12px; margin-bottom: 12px; }
+        .post-avatar { font-size: 32px; }
+        .post-title { font-size: 16px; font-weight: bold; color: #333; margin-bottom: 4px; }
+        .post-author { font-size: 12px; color: #666; }
+        .post-actions { display: flex; gap: 16px; font-size: 14px; color: #666; }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid #e0e0e0; display: flex; justify-content: space-around; padding: 8px 0; z-index: 100; }
+        .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px; color: #999; cursor: pointer; border: none; background: none; font-size: 24px; }
+        .nav-item.active { color: #4CAF50; }
+        .nav-label { font-size: 10px; font-weight: 600; }
+        .hidden { display: none !important; }
+        .search-input { width: 100%; padding: 12px 16px; border: 1px solid #e0e0e0; border-radius: 12px; font-size: 14px; outline: none; margin-bottom: 16px; }
+        .logout-button { width: 100%; background: #f44336; color: white; border: none; border-radius: 12px; padding: 16px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 16px; }
+        .logout-button:active { opacity: 0.8; }
+        .child-card { display: flex; align-items: center; gap: 12px; background: #e8f5e9; border-radius: 12px; padding: 12px; margin-top: 12px; }
+        .child-avatar { font-size: 32px; }
+        .child-name { font-size: 16px; font-weight: bold; color: #333; }
+        .child-age { font-size: 12px; color: #666; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1 id="header-title">Smart Health</h1>
+        <div class="header-subtitle" id="header-subtitle"></div>
+    </div>
+
+    <div class="container">
+        <!-- HOME -->
+        <div id="view-home">
+            <div class="profile-card">
+                <div class="profile-header">
+                    <div class="avatar">👧</div>
+                    <div>
+                        <div class="profile-name">Emma</div>
+                        <div class="profile-age">6 tuổi</div>
+                    </div>
+                </div>
+                <div class="stats-row">
+                    <div class="stat-box"><div class="stat-label">Chiều cao</div><div class="stat-value">119 cm</div></div>
+                    <div class="stat-box"><div class="stat-label">Cân nặng</div><div class="stat-value">21.8 kg</div></div>
+                    <div class="stat-box"><div class="stat-label">BMI</div><div class="stat-value">15.4</div></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Điểm dinh dưỡng</div>
+                    <div class="overall-score">86.6%</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-header"><div class="score-label"><span>🧠</span> Trí tuệ</div><div class="score-value">85%</div></div>
+                    <div class="progress-bar"><div class="progress-fill" style="width: 85%"></div></div>
+                </div>
+                <div class="score-item">
+                    <div class="score-header"><div class="score-label"><span>📏</span> Chiều cao</div><div class="score-value">78%</div></div>
+                    <div class="progress-bar"><div class="progress-fill" style="width: 78%"></div></div>
+                </div>
+                <div class="score-item">
+                    <div class="score-header"><div class="score-label"><span>⚖️</span> Cân nặng</div><div class="score-value">92%</div></div>
+                    <div class="progress-bar"><div class="progress-fill" style="width: 92%"></div></div>
+                </div>
+                <div class="score-item">
+                    <div class="score-header"><div class="score-label"><span>🛡️</span> Miễn dịch</div><div class="score-value">88%</div></div>
+                    <div class="progress-bar"><div class="progress-fill" style="width: 88%"></div></div>
+                </div>
+                <div class="score-item">
+                    <div class="score-header"><div class="score-label"><span>👁️</span> Thị lực</div><div class="score-value">90%</div></div>
+                    <div class="progress-bar"><div class="progress-fill" style="width: 90%"></div></div>
+                </div>
+            </div>
+
+            <div class="quick-actions">
+                <div class="action-card action-pink" onclick="switchView('menu')">
+                    <div class="action-emoji">📖</div>
+                    <div class="action-title">Thực đơn</div>
+                    <div class="action-subtitle">Công thức nấu ăn</div>
+                </div>
+                <div class="action-card action-purple" onclick="switchView('ai')">
+                    <div class="action-emoji">🧠</div>
+                    <div class="action-title">Dr. Nutri AI</div>
+                    <div class="action-subtitle">Tư vấn dinh dưỡng</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MENU -->
+        <div id="view-menu" class="hidden">
+            <input type="text" class="search-input" placeholder="Tìm kiếm công thức...">
+            <div class="meal-grid">
+                <div class="meal-card">
+                    <div class="meal-image">🐟</div>
+                    <div class="meal-info">
+                        <div class="meal-name">Cá hồi & Rau củ</div>
+                        <div class="meal-meta"><span class="meal-calories">420 cal</span><span>⭐ 4.8</span></div>
+                    </div>
+                </div>
+                <div class="meal-card">
+                    <div class="meal-image">🍗</div>
+                    <div class="meal-info">
+                        <div class="meal-name">Gà & Bông cải</div>
+                        <div class="meal-meta"><span class="meal-calories">380 cal</span><span>⭐ 4.6</span></div>
+                    </div>
+                </div>
+                <div class="meal-card">
+                    <div class="meal-image">🥣</div>
+                    <div class="meal-info">
+                        <div class="meal-name">Sinh tố trái cây</div>
+                        <div class="meal-meta"><span class="meal-calories">250 cal</span><span>⭐ 4.9</span></div>
+                    </div>
+                </div>
+                <div class="meal-card">
+                    <div class="meal-image">🍝</div>
+                    <div class="meal-info">
+                        <div class="meal-name">Mì ý rau củ</div>
+                        <div class="meal-meta"><span class="meal-calories">350 cal</span><span>⭐ 4.5</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI CHAT -->
+        <div id="view-ai" class="hidden">
+            <div id="quick-section" class="quick-questions">
+                <div class="quick-title">Câu hỏi nhanh:</div>
+                <div class="quick-button" onclick="askQuestion('Con tôi kén ăn, phải làm sao?')">Con tôi kén ăn, phải làm sao?</div>
+                <div class="quick-button" onclick="askQuestion('Thực đơn giúp tăng chiều cao')">Thực đơn giúp tăng chiều cao</div>
+                <div class="quick-button" onclick="askQuestion('Dấu hiệu thiếu chất dinh dưỡng')">Dấu hiệu thiếu chất dinh dưỡng</div>
+            </div>
+            <div id="chat-messages" class="chat-container"></div>
+            <div class="input-container">
+                <input type="text" id="chat-input" class="chat-input" placeholder="Hỏi Dr. Nutri...">
+                <button class="send-button" onclick="sendMessage()">Gửi</button>
+            </div>
+        </div>
+
+        <!-- COMMUNITY -->
+        <div id="view-community" class="hidden">
+            <div class="post-card">
+                <div class="post-header">
+                    <div class="post-avatar">👩‍⚕️</div>
+                    <div>
+                        <div class="post-title">5 cách xử lý trẻ kén ăn hiệu quả</div>
+                        <div class="post-author">Bác sĩ Sarah Chen</div>
+                    </div>
+                </div>
+                <div class="post-actions"><span>👍 234</span><span>💬 45</span></div>
+            </div>
+            <div class="post-card">
+                <div class="post-header">
+                    <div class="post-avatar">👩</div>
+                    <div>
+                        <div class="post-title">Con tôi cao thêm 3cm trong 2 tháng!</div>
+                        <div class="post-author">Maria K.</div>
+                    </div>
+                </div>
+                <div class="post-actions"><span>👍 567</span><span>💬 89</span></div>
+            </div>
+            <div class="post-card">
+                <div class="post-header">
+                    <div class="post-avatar">👨</div>
+                    <div>
+                        <div class="post-title">Trẻ 6 tuổi cao 110cm có bình thường không?</div>
+                        <div class="post-author">John P.</div>
+                    </div>
+                </div>
+                <div class="post-actions"><span>👍 123</span><span>💬 67</span></div>
+            </div>
+        </div>
+
+        <!-- PROFILE -->
+        <div id="view-profile" class="hidden">
+            <div class="card">
+                <div class="profile-header">
+                    <div class="avatar">👨‍👩‍👧</div>
+                    <div>
+                        <div class="profile-name">Tài khoản phụ huynh</div>
+                        <div class="profile-age">parent@email.com</div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title">Con em</div>
+                <div class="child-card">
+                    <div class="child-avatar">👧</div>
+                    <div>
+                        <div class="child-name">Emma</div>
+                        <div class="child-age">6 tuổi</div>
+                    </div>
+                </div>
+            </div>
+            <button class="logout-button">Đăng xuất</button>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <div class="bottom-nav">
+        <button class="nav-item active" onclick="switchView('home')">
+            <span>🏠</span>
+            <span class="nav-label">Trang chủ</span>
+        </button>
+        <button class="nav-item" onclick="switchView('menu')">
+            <span>📖</span>
+            <span class="nav-label">Thực đơn</span>
+        </button>
+        <button class="nav-item" onclick="switchView('ai')">
+            <span>🧠</span>
+            <span class="nav-label">Dr. Nutri</span>
+        </button>
+        <button class="nav-item" onclick="switchView('community')">
+            <span>👥</span>
+            <span class="nav-label">Cộng đồng</span>
+        </button>
+        <button class="nav-item" onclick="switchView('profile')">
+            <span>👤</span>
+            <span class="nav-label">Hồ sơ</span>
+        </button>
+    </div>
+
+    <script>
+        const views = ['home', 'menu', 'ai', 'community', 'profile'];
+        const titles = {
+            home: { title: 'Smart Health', subtitle: '' },
+            menu: { title: 'Thực đơn thông minh', subtitle: 'Công thức nấu ăn lành mạnh' },
+            ai: { title: 'Dr. Nutri AI', subtitle: 'Tư vấn dinh dưỡng' },
+            community: { title: 'Cộng đồng', subtitle: 'Học hỏi từ chuyên gia' },
+            profile: { title: 'Hồ sơ', subtitle: 'Quản lý tài khoản' }
+        };
+
+        function switchView(view) {
+            views.forEach(v => {
+                document.getElementById('view-' + v).classList.add('hidden');
+            });
+            document.getElementById('view-' + view).classList.remove('hidden');
+            
+            document.querySelectorAll('.nav-item').forEach((item, index) => {
+                item.classList.remove('active');
+                if (views[index] === view) item.classList.add('active');
+            });
+
+            document.getElementById('header-title').textContent = titles[view].title;
+            document.getElementById('header-subtitle').textContent = titles[view].subtitle;
+        }
+
+        function askQuestion(question) {
+            document.getElementById('chat-input').value = question;
+            sendMessage();
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            if (!message) return;
+
+            const chatContainer = document.getElementById('chat-messages');
+            document.getElementById('quick-section').classList.add('hidden');
+
+            const userMsg = document.createElement('div');
+            userMsg.className = 'message message-user';
+            userMsg.textContent = message;
+            chatContainer.appendChild(userMsg);
+
+            input.value = '';
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+
+            setTimeout(() => {
+                const aiMsg = document.createElement('div');
+                aiMsg.className = 'message message-ai';
+                aiMsg.textContent = 'Dựa trên hồ sơ của Emma (6 tuổi, 119cm, 21.8kg), tôi khuyên bạn:\n\n1. Tăng thực phẩm giàu protein\n2. Bổ sung canxi từ sữa, sữa chua\n3. Ăn đủ 5 phần rau củ mỗi ngày\n4. Hạn chế đồ ăn vặt\n\n⚕️ Lưu ý: Đây chỉ là lời khuyên giáo dục, không thay thế tư vấn y tế chuyên nghiệp.';
+                chatContainer.appendChild(aiMsg);
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }, 1000);
+        }
+
+        document.getElementById('chat-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+</body>
+</html>
